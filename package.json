@@ -1,0 +1,14 @@
+{
+  "name": "com.tiogiras.megapint-logging",
+  "displayName": "Megapint - Logging",
+  "author": {
+    "name": "Tiogiras"
+  },
+  "version": "1.0.0",
+  "unity": "6000.6",
+  "category": "Tools",
+  "description": "",
+  "repository": {
+    "url": "https://github.com/tiogiras/MegaPint-Logging.git"
+  }
+}
