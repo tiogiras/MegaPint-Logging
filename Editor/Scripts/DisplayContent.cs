@@ -1,7 +1,4 @@
 ﻿#if UNITY_EDITOR
-using MegaPint.Editor.Scripts.GUI.Utility;
-using MegaPint.Editor.Scripts.Logic;
-using UnityEditor;
 using UnityEngine.UIElements;
 
 namespace MegaPint.Editor.Scripts
@@ -28,7 +25,7 @@ internal static partial class DisplayContent
     /// <param name="root"> Root visual element of the display content </param>
     private static void LoggingActivateLinks(VisualElement root)
     {
-        root.ActivateLinks(
+        /*root.ActivateLinks(
             evt =>
             {
                 switch (evt.linkID)
@@ -40,7 +37,7 @@ internal static partial class DisplayContent
                     //
                     //     break;
                 }
-            });
+            });*/
     }
 
     #endregion
