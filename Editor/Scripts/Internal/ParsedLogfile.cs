@@ -32,7 +32,6 @@ namespace MegaPint.Editor.Scripts.Internal
             
             return (true, null);
         }
-
         
         private (bool, string) CalculateDuration()
         {

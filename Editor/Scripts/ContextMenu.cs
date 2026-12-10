@@ -19,7 +19,7 @@ internal static partial class ContextMenu
 
         #region Private Methods
         
-        [MenuItem(MenuItemPackages + "/Logfile Viewer", false)]
+        [MenuItem(MenuItemPackages + "/Logfile Viewer %l", false)]
         private static void OpenLogfileViewer()
         {
             TryOpen <LogfileViewer>(false, s_logfileViewerSignature);
