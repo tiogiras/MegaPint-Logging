@@ -17,9 +17,10 @@ internal static partial class Constants
         public static class UserInterface
         {
             private static readonly string s_windows = Path.Combine(s_userInterface, "Windows");
+            public static readonly string LogfileViewer = Path.Combine(s_windows, "Logfile Viewer");
         }
-
-        private static readonly string s_base = Path.Combine("MegaPint", "Validators");
+        
+        private static readonly string s_base = Path.Combine("MegaPint", "Logging");
         private static readonly string s_userInterface = Path.Combine(s_base, "User Interface");
     }
 }

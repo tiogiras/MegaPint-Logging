@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.tiogiras.megapint/Editor/Resources/MegaPint/User%20Interface/MegaPint.uss?fileID=7433441132597879392&amp;guid=54dba4b7e58379b46a03a9a47e130e51&amp;type=3#MegaPint"/>
+    <Style src="project://database/Packages/com.tiogiras.megapint/Editor/Resources/MegaPint/User%20Interface/MegaPintUnityElements.uss?fileID=7433441132597879392&amp;guid=14475de81743442dad8e397f39ea6ace&amp;type=3#MegaPintUnityElements"/>
+    <Style src="project://database/Packages/com.tiogiras.megapint/Editor/Resources/MegaPint/User%20Interface/MegaPintAttributes.uss?fileID=7433441132597879392&amp;guid=db4b42bc58d645b8ab6f8c0e914c2a0c&amp;type=3#MegaPintAttributes"/>
+    <MegaPint.Editor.Scripts.GUI.Factories.RootElement style="flex-grow: 1;">
+        <MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundSecondary style="padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;">
+            <MegaPint.Editor.Scripts.GUI.Factories.Headings.HeadingPrimary text="Logfile" style="font-size: 15px; margin-bottom: 5px;"/>
+            <ui:VisualElement style="flex-grow: 0; flex-direction: row;">
+                <MegaPint.Editor.Scripts.GUI.Factories.TextElements.TextSecondary name="LogfilePath" text="Select a logfile to continue..." style="flex-grow: 1; flex-wrap: nowrap; white-space: nowrap; text-overflow: ellipsis; -unity-text-auto-size: none; display: flex; visibility: visible; overflow: hidden; flex-basis: 0;"/>
+                <ui:Button text="Select" name="BTN_Select"/>
+            </ui:VisualElement>
+        </MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundSecondary>
+        <MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundTertiary style="flex-grow: 1; display: flex; align-items: center; justify-content: center;">
+            <ui:VisualElement name="LoadingScreen" style="flex-grow: 1; align-items: center; align-self: auto; justify-content: center;">
+                <MegaPint.Editor.Scripts.GUI.Factories.TextElements.Text text="Please wait while we process your file." style="white-space: normal; -unity-text-align: upper-center; margin-bottom: 5px;"/>
+                <MegaPint.Editor.Scripts.GUI.Factories.TextElements.TextSecondary text="..." name="CurrentLoadingProcess" style="margin-bottom: 30px; white-space: normal;"/>
+                <MegaPint.Editor.Scripts.GUI.Factories.Spinner style="width: 30px; height: 30px;"/>
+            </ui:VisualElement>
+        </MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundTertiary>
+    </MegaPint.Editor.Scripts.GUI.Factories.RootElement>
+</ui:UXML>

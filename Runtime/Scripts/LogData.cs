@@ -14,7 +14,7 @@ public class LogData
     {
         _dataType = type;
         _logIdentifier = logIdentifier;
-        _objectIdentifier = string.IsNullOrWhiteSpace(objectIdentifier) ? loggerObject.GetInstanceID().ToString() : objectIdentifier;
+        _objectIdentifier = string.IsNullOrWhiteSpace(objectIdentifier) ? loggerObject.GetEntityId().ToString() : objectIdentifier;
         _timestamp = DateTime.Now;
         _data = data;
     }

@@ -1,4 +1,6 @@
-﻿#if UNITY_EDITOR
+﻿using MegaPint.Editor.Scripts.Settings;
+
+#if UNITY_EDITOR
 
 namespace MegaPint.Editor.Scripts
 {
@@ -8,27 +10,33 @@ internal static partial class SaveValues
 {
     public static class Logging
     {
-        // ----------------- EXAMPLE -----------------
-        /*private static CacheValue <bool> s_showChildren = new() {defaultValue = false};
-
+        private static CacheValue <bool> s_applyPSLogfileViewer = new() {defaultValue = true};
+        private static CacheValue <string> s_lastLogfileDirectory = new() {defaultValue = ""};
+        
         private static SettingsBase s_settings;
-
-        public static bool ShowChildren
-        {
-            get => ValueProperty.Get("showChildren", ref s_showChildren, _Settings);
-            set => ValueProperty.Set("showChildren", value, ref s_showChildren, _Settings);
-        }
-
+        
         private static SettingsBase _Settings
         {
             get
             {
                 if (MegaPintMainSettings.Exists())
-                    return s_settings ??= MegaPintMainSettings.instance.GetSetting("Validators");
+                    return s_settings ??= MegaPintMainSettings.instance.GetSetting("Logging");
 
                 return null;
             }
-        }*/
+        }
+        
+        public static bool ApplyPSLogfileViewer
+        {
+            get => ValueProperty.Get("ApplyPS_LogfileViewer", ref s_applyPSLogfileViewer, _Settings);
+            set => ValueProperty.Set("ApplyPS_LogfileViewer", value, ref s_applyPSLogfileViewer, _Settings);
+        }
+        
+        public static string LastLogfileDirectory
+        {
+            get => ValueProperty.Get("LastLogfileDirectory", ref s_lastLogfileDirectory, _Settings);
+            set => ValueProperty.Set("LastLogfileDirectory", value, ref s_lastLogfileDirectory, _Settings);
+        }
     }
 }
 

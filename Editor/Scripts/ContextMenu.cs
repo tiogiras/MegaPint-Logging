@@ -1,4 +1,8 @@
-﻿#if UNITY_EDITOR
+﻿using MegaPint.Editor.Scripts.PackageManager.Packages;
+using MegaPint.Editor.Scripts.Windows;
+using UnityEditor;
+
+#if UNITY_EDITOR
 
 namespace MegaPint.Editor.Scripts
 {
@@ -8,20 +12,18 @@ internal static partial class ContextMenu
 {
     public static class Logging
     {
-        // ----------------- EXAMPLE -----------------
-        /*private static readonly MenuItemSignature s_validatorViewSignature = new()
+        private static readonly MenuItemSignature s_logfileViewerSignature = new()
         {
-            package = PackageKey.PlayModeStartScene, signature = "Validator View"
-        };*/
+            package = PackageKey.Logging, signature = "Logfile Viewer"
+        };
 
         #region Private Methods
-
-        // ----------------- EXAMPLE -----------------
-        /*[MenuItem(MenuItemPackages + "/Validator View", false, 13)]
-        private static void OpenValidatorView()
+        
+        [MenuItem(MenuItemPackages + "/Logfile Viewer", false)]
+        private static void OpenLogfileViewer()
         {
-            TryOpen <ValidatorView>(false, s_validatorViewSignature);
-        }*/
+            TryOpen <LogfileViewer>(false, s_logfileViewerSignature);
+        }
 
         #endregion
     }
