@@ -1,5 +1,6 @@
 ﻿#if UNITY_EDITOR
 using System.IO;
+using MegaPint.Editor.Scripts.Internal;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -18,7 +19,15 @@ internal class LogfileViewer : EditorWindowBase
     private Button _btnSelectLogfile;
 
     private string _path;
-
+    
+    private VisualElement _loadingScreen;
+    private Label _loadingProcess;
+    private Label _loadingError;
+    private VisualElement _loadingSpinner;
+    private Button _btnRetryLoad;
+    
+    private VisualElement _contentScreen;
+    
     #region Public Methods
     
     public override EditorWindowBase ShowWindow()
@@ -69,11 +78,13 @@ internal class LogfileViewer : EditorWindowBase
     protected override void RegisterCallbacks()
     {
         _btnSelectLogfile.clicked += OnBtnSelectLogfile;
+        _btnRetryLoad.clicked += StartParsing;
     }
 
     protected override void UnRegisterCallbacks()
     {
         _btnSelectLogfile.clicked -= OnBtnSelectLogfile;
+        _btnRetryLoad.clicked -= StartParsing;
     }
 
     #endregion
@@ -84,6 +95,20 @@ internal class LogfileViewer : EditorWindowBase
         UpdateLogfilePathVisuals();
         
         _btnSelectLogfile = content.Q<Button>("BTN_Select");
+        
+        _loadingScreen = content.Q<VisualElement>("LoadingScreen");
+        _loadingScreen.style.display = DisplayStyle.None;
+        
+        _loadingProcess = _loadingScreen.Q<Label>("CurrentLoadingProcess");
+        _loadingSpinner = _loadingScreen.Q<VisualElement>("Spinner");
+        _loadingSpinner.style.display = DisplayStyle.Flex;
+        _loadingError = _loadingScreen.Q<Label>("Error");
+        _loadingError.style.display = DisplayStyle.None;
+        _btnRetryLoad = _loadingScreen.Q<Button>("BTN_Retry");
+        _btnRetryLoad.style.display = DisplayStyle.None;
+        
+        _contentScreen = content.Q<VisualElement>("ContentScreen");
+        _contentScreen.style.display = DisplayStyle.None;
     }
 
     private void UpdateLogfilePathVisuals()
@@ -104,6 +129,10 @@ internal class LogfileViewer : EditorWindowBase
     private void OnBtnSelectLogfile()
     {
         var path = EditorUtility.OpenFilePanel("Select logfile", SaveValues.Logging.LastLogfileDirectory, "txt");
+        
+        if (string.IsNullOrEmpty(path))
+            return;
+        
         SaveValues.Logging.LastLogfileDirectory = Path.GetDirectoryName(path);
         
         if (!File.Exists(path))
@@ -111,6 +140,60 @@ internal class LogfileViewer : EditorWindowBase
         
         _path = path;
         UpdateLogfilePathVisuals();
+        
+        StartParsing();
+    }
+
+    private void StartParsing()
+    {
+        _btnSelectLogfile.SetEnabled(false);
+        
+        _loadingSpinner.style.display = DisplayStyle.Flex;
+        _loadingError.style.display = DisplayStyle.None;
+        _btnRetryLoad.style.display = DisplayStyle.None;
+        _loadingScreen.style.display = DisplayStyle.Flex;
+        _contentScreen.style.display = DisplayStyle.None;
+        _loadingProcess.text = string.Empty;
+
+        LogfileParser.subProcessStarted += OnParsingSubProcessStarted;
+        LogfileParser.parsingFailed += OnParsingFailed;
+        LogfileParser.parsingFinished += OnParsingFinished;
+        
+        LogfileParser.Parse(_path);
+    }
+
+    private void OnParsingFailed(string error)
+    {
+        _btnSelectLogfile.SetEnabled(true);
+        
+        _loadingError.text = error;
+        
+        _loadingSpinner.style.display = DisplayStyle.None;
+        _loadingError.style.display = DisplayStyle.Flex;
+        _btnRetryLoad.style.display = DisplayStyle.Flex;
+        _loadingScreen.style.display = DisplayStyle.Flex;
+        _contentScreen.style.display = DisplayStyle.None;
+        
+        LogfileParser.subProcessStarted -= OnParsingSubProcessStarted;
+        LogfileParser.parsingFailed -= OnParsingFailed;
+        LogfileParser.parsingFinished -= OnParsingFinished;
+    }
+    
+    private void OnParsingSubProcessStarted(string process)
+    {
+        _loadingProcess.text = process;
+    }
+    
+    private void OnParsingFinished()
+    {
+        _btnSelectLogfile.SetEnabled(true);
+        
+        _contentScreen.style.display = DisplayStyle.Flex;
+        _loadingScreen.style.display = DisplayStyle.None;
+
+        LogfileParser.subProcessStarted -= OnParsingSubProcessStarted;
+        LogfileParser.parsingFailed -= OnParsingFailed;
+        LogfileParser.parsingFinished -= OnParsingFinished;
     }
 }
 

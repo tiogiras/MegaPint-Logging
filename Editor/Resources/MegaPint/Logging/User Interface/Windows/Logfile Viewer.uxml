@@ -11,9 +11,12 @@
             </ui:VisualElement>
         </MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundSecondary>
         <MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundTertiary style="flex-grow: 1; display: flex; align-items: center; justify-content: center;">
+            <ui:VisualElement name="ContentScreen" style="flex-grow: 1; display: none;"/>
             <ui:VisualElement name="LoadingScreen" style="flex-grow: 1; align-items: center; align-self: auto; justify-content: center;">
-                <MegaPint.Editor.Scripts.GUI.Factories.TextElements.Text text="Please wait while we process your file." style="white-space: normal; -unity-text-align: upper-center; margin-bottom: 5px;"/>
+                <MegaPint.Editor.Scripts.GUI.Factories.TextElements.Text text="Please wait while your file is being processed." style="white-space: normal; -unity-text-align: upper-center; margin-bottom: 5px;"/>
                 <MegaPint.Editor.Scripts.GUI.Factories.TextElements.TextSecondary text="..." name="CurrentLoadingProcess" style="margin-bottom: 30px; white-space: normal;"/>
+                <ui:Label text="Error" name="Error" class="mp_text-color--red" style="-unity-font-style: italic; margin-bottom: 5px;"/>
+                <ui:Button text="Try Again" name="BTN_Retry"/>
                 <MegaPint.Editor.Scripts.GUI.Factories.Spinner style="width: 30px; height: 30px;"/>
             </ui:VisualElement>
         </MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundTertiary>
