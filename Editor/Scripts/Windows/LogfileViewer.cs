@@ -1,5 +1,6 @@
 ﻿#if UNITY_EDITOR
 using System.IO;
+using System.Linq;
 using MegaPint.Editor.Scripts.Internal;
 using UnityEditor;
 using UnityEngine;
@@ -27,6 +28,8 @@ internal class LogfileViewer : EditorWindowBase
     private Button _btnRetryLoad;
     
     private VisualElement _contentScreen;
+
+    private ParsedLogfile _parsedLogfile;
     
     #region Public Methods
     
@@ -183,17 +186,19 @@ internal class LogfileViewer : EditorWindowBase
     {
         _loadingProcess.text = process;
     }
-    
-    private void OnParsingFinished()
+
+    private void OnParsingFinished(ParsedLogfile parsedLogfile)
     {
         _btnSelectLogfile.SetEnabled(true);
-        
+
         _contentScreen.style.display = DisplayStyle.Flex;
         _loadingScreen.style.display = DisplayStyle.None;
 
         LogfileParser.subProcessStarted -= OnParsingSubProcessStarted;
         LogfileParser.parsingFailed -= OnParsingFailed;
         LogfileParser.parsingFinished -= OnParsingFinished;
+
+        _parsedLogfile = parsedLogfile;
     }
 }
 

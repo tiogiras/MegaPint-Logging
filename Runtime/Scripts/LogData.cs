@@ -5,31 +5,31 @@ using UnityEngine;
 
 public class LogData
 {
-    private readonly string _data;
-    private readonly DataType _dataType;
-    private readonly string _logIdentifier;
-    private readonly string _objectIdentifier;
-    private readonly DateTime _timestamp;
+    public string Data {get; }
+    public DataType DataType { get; }
+    public string LogIdentifier { get; }
+    public string ObjectIdentifier { get; }
+    public DateTime Timestamp { get; }
 
     private LogData(DataType type, string logIdentifier, string objectIdentifier, DateTime timestamp, string data)
     {
-        _dataType = type;
-        _logIdentifier = logIdentifier;
-        _objectIdentifier = objectIdentifier;
-        _timestamp = timestamp;
-        _data = data;
+        DataType = type;
+        LogIdentifier = logIdentifier;
+        ObjectIdentifier = objectIdentifier;
+        Timestamp = timestamp;
+        Data = data;
     }
 
     public LogData(DataType type, string logIdentifier, [CanBeNull] string objectIdentifier, string data, GameObject loggerObject)
     {
-        _dataType = type;
-        _logIdentifier = logIdentifier;
-        _objectIdentifier = string.IsNullOrWhiteSpace(objectIdentifier) ? loggerObject.GetEntityId().ToString() : objectIdentifier;
-        _timestamp = DateTime.Now;
-        _data = data;
+        DataType = type;
+        LogIdentifier = logIdentifier;
+        ObjectIdentifier = string.IsNullOrWhiteSpace(objectIdentifier) ? loggerObject.GetEntityId().ToString() : objectIdentifier;
+        Timestamp = DateTime.Now;
+        Data = data;
     }
 
-    public override string ToString() => $"[{_dataType.ToString()}] [{_logIdentifier}] [{_objectIdentifier}] [{_timestamp:yyyy-MM-dd_HH-mm-ss-fff}] {_data}";
+    public override string ToString() => $"[{DataType.ToString()}] [{LogIdentifier}] [{ObjectIdentifier}] [{Timestamp:yyyy-MM-dd_HH-mm-ss-fff}] {Data}";
 
 #if UNITY_EDITOR
 
