@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -12,7 +13,10 @@ namespace MegaPint.Editor.Scripts.Internal
         public DateTime StartTime { get; private set; }
         public DateTime EndTime { get; private set; }
         public TimeSpan Duration {get; private set;}
+
+        public readonly Dictionary<DataType, Dictionary<string, Dictionary<string, List<LogData>>>> EntriesSorted = new();
         
+        public DataType[] GetUsedDataTypes() => EntriesSorted.Keys.ToArray();
 
         public ParsedLogfile(LogData[] entries)
         {
@@ -25,6 +29,11 @@ namespace MegaPint.Editor.Scripts.Internal
 
             if (!success) 
                 return (false, error);
+
+            (success, error) = await Task.Run(SortEntries);
+            
+            if (!success) 
+                return (false, error);
             
             Debug.Log($"Start: {StartTime}");
             Debug.Log($"End: {EndTime}");
@@ -32,7 +41,27 @@ namespace MegaPint.Editor.Scripts.Internal
             
             return (true, null);
         }
-        
+
+        private (bool, string) SortEntries()
+        {
+            try
+            {
+                foreach (var entry in Entries)
+                {
+                    EntriesSorted.TryAdd(entry.DataType, new Dictionary<string, Dictionary<string, List<LogData>>>());
+                    EntriesSorted[entry.DataType].TryAdd(entry.LogIdentifier, new Dictionary<string, List<LogData>>());
+                    EntriesSorted[entry.DataType][entry.LogIdentifier].TryAdd(entry.ObjectIdentifier, new List<LogData>());
+                    EntriesSorted[entry.DataType][entry.LogIdentifier][entry.ObjectIdentifier].Add(entry);
+                }
+            }
+            catch (Exception e)
+            {
+                return (false, e.Message);
+            }
+            
+            return (true, null);
+        }
+
         private (bool, string) CalculateDuration()
         {
             try

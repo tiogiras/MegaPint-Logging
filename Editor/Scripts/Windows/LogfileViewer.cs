@@ -142,6 +142,7 @@ internal class LogfileViewer : EditorWindowBase
 
         var addTrackMenu = _contentScreen.Q<ToolbarMenu>("AddTrack");
         addTrackMenu.menu.AppendAction("Event (All)", _ => { AddTrack(new EventsTrack());});
+        addTrackMenu.menu.AppendAction("Event", _ => { AddTrack(new EventTrack());});
     }
 
     private void AddTrack(TimelineTrack newTrack)

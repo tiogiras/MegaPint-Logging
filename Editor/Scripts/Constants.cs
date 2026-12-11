@@ -19,6 +19,7 @@ internal static partial class Constants
             private static readonly string s_windows = Path.Combine(s_userInterface, "Windows");
             public static readonly string LogfileViewer = Path.Combine(s_windows, "Logfile Viewer");
             public static readonly string TimelineTrackElement = Path.Combine(LogfileViewer, "Timeline Track");
+            public static readonly string InputWindowEventTrack = Path.Combine(LogfileViewer, "Input Window Event Track");
         }
         
         private static readonly string s_base = Path.Combine("MegaPint", "Logging");
