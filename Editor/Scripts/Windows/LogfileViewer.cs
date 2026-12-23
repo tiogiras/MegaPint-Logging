@@ -1,4 +1,5 @@
 ﻿#if UNITY_EDITOR
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -37,10 +38,10 @@ internal class LogfileViewer : EditorWindowBase
     private TimelineViewport _viewport;
 
     private VisualElement _timelineRuler;
-    private ListView _tracksList;
+    private static ListView s_tracksList;
 
 
-    private readonly List<TimelineTrack> _tracks = new();
+    private static readonly List<TimelineTrack> s_tracks = new();
     
     #region Public Methods
     
@@ -127,28 +128,36 @@ internal class LogfileViewer : EditorWindowBase
 
         _timelineRuler = _contentScreen.Q<VisualElement>("Timeline");
         _timelineRuler.Q<Label>("Label").text = "Timeline";
+        _timelineRuler.Q<Button>("BTN_Remove").style.display = DisplayStyle.None;
 
-        _tracksList = _contentScreen.Q<ListView>("Tracks");
-        _tracksList.bindItem = BindTrack;
-        _tracksList.makeItem = MakeTrack;
+        s_tracksList = _contentScreen.Q<ListView>("Tracks");
+        s_tracksList.bindItem = BindTrack;
+        s_tracksList.makeItem = MakeTrack;
 
-        _tracksList.itemsSource = _tracks;
-        _tracksList.RefreshItems();
+        s_tracksList.itemsSource = s_tracks;
+        s_tracksList.RefreshItems();
         
-        _tracksList.Q<ScrollView>().contentViewport.RegisterCallback<GeometryChangedEvent>(evt =>
+        s_tracksList.Q<ScrollView>().contentViewport.RegisterCallback<GeometryChangedEvent>(evt =>
         {
             _timelineRuler.style.width = evt.newRect.width;
         });
 
-        var addTrackMenu = _contentScreen.Q<ToolbarMenu>("AddTrack");
-        addTrackMenu.menu.AppendAction("Event (All)", _ => { AddTrack(new EventsTrack());});
-        addTrackMenu.menu.AppendAction("Event", _ => { AddTrack(new EventTrack());});
+        _addTrackMenu = _contentScreen.Q<ToolbarMenu>("AddTrack");
+        _addTrackMenu.menu.AppendAction(EventsTrack.MenuName, _ => { AddTrack(new EventsTrack()); },
+            _ => s_tracks.Any(track => track is EventsTrack)
+                ? DropdownMenuAction.Status.Disabled
+                : DropdownMenuAction.Status.Normal);
+        
+        _addTrackMenu.menu.AppendAction(EventTrack.MenuName, _ => { AddTrack(new EventTrack());});
+        _addTrackMenu.menu.AppendSeparator();
     }
 
+    private ToolbarMenu _addTrackMenu;
+    
     private void AddTrack(TimelineTrack newTrack)
     {
-        _tracks.Add(newTrack);
-        _tracksList.RefreshItems();
+        s_tracks.Add(newTrack);
+        s_tracksList.RefreshItems();
     }
 
     private VisualElement MakeTrack()
@@ -158,9 +167,8 @@ internal class LogfileViewer : EditorWindowBase
 
     private void BindTrack(VisualElement element, int index)
     {
-        var track = _tracksList.itemsSource[index] as TimelineTrack;
-
-        element.Q<Label>("Label").text = track?.trackName ?? "Unknown Track";
+        var track = s_tracksList.itemsSource[index] as TimelineTrack;
+        track?.BindUI(element);
     }
 
     private void UpdateLogfilePathVisuals()
@@ -261,6 +269,12 @@ internal class LogfileViewer : EditorWindowBase
         Debug.Log($"Visible End: {_viewport.VisibleEnd}");
 
         _viewport.FitAll();
+    }
+
+    public static void RemoveTrack(TimelineTrack track)
+    {
+        s_tracks.Remove(track);
+        s_tracksList.RefreshItems();
     }
 }
 

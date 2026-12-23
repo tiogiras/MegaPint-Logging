@@ -8,6 +8,8 @@ namespace MegaPint.Editor.Scripts.Internal
 {
     public class EventTrack : TimelineTrack
     {
+        public static string MenuName = "Event";
+        
         public EventTrack()
         {
             var inputWindow = ScriptableObject.CreateInstance<InputWindow>();
