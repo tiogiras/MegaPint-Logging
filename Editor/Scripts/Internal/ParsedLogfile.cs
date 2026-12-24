@@ -17,6 +17,8 @@ namespace MegaPint.Editor.Scripts.Internal
         public readonly Dictionary<DataType, Dictionary<string, Dictionary<string, List<LogData>>>> EntriesSorted = new();
         
         public DataType[] GetUsedDataTypes() => EntriesSorted.Keys.ToArray();
+        
+        public string[] EventIdentifiers { get; private set; }
 
         public ParsedLogfile(LogData[] entries)
         {
@@ -35,11 +37,19 @@ namespace MegaPint.Editor.Scripts.Internal
             if (!success) 
                 return (false, error);
             
+            await Task.Run(CollectEventIdentifiers);
+            
             Debug.Log($"Start: {StartTime}");
             Debug.Log($"End: {EndTime}");
             Debug.Log($"Duration: {Duration}");
             
             return (true, null);
+        }
+
+        private void CollectEventIdentifiers()
+        {
+            var events = EntriesSorted[DataType.Event];
+            EventIdentifiers = events.Keys.ToArray();
         }
 
         private (bool, string) SortEntries()

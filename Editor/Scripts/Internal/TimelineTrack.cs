@@ -11,8 +11,18 @@ namespace MegaPint.Editor.Scripts.Internal
 
         public virtual void BindUI(VisualElement element)
         {
-            element.Q<Label>("Label").text = trackName ?? "Unknown Track";
+            var label = element.Q<Label>("Label");
+            label.text = trackName ?? "Unknown Track";
+            label.tooltip = trackName ?? "Unknown Track";
+            
             element.Q<Button>("BTN_Remove").clickable = new Clickable(() => LogfileViewer.RemoveTrack(this));
         }
+
+        public string ToJson()
+        {
+            return $"{GetType()}::{ToJsonInternal()}";
+        }
+
+        protected abstract string ToJsonInternal();
     }
 }

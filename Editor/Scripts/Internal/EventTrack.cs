@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using System.Text.Json.Serialization;
+using MegaPint.Editor.Scripts.GUI.Utility;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -9,22 +12,78 @@ namespace MegaPint.Editor.Scripts.Internal
     public class EventTrack : TimelineTrack
     {
         public static string MenuName = "Event";
+        public string EventName;
+        [NonSerialized] public bool WasCreated;
         
-        public EventTrack()
+        public EventTrack(ParsedLogfile logfile)
         {
             var inputWindow = ScriptableObject.CreateInstance<InputWindow>();
+            inputWindow.titleContent = new GUIContent("Track Creation");
+            inputWindow.maxSize = new Vector2(340, 140);
+            inputWindow.minSize = new Vector2(340, 140);
+            
+            inputWindow.Logfile = logfile;
+            inputWindow.EventTrack = this;
+            
+            inputWindow.CenterOnMainWin();
             inputWindow.ShowModalUtility();
+
+            // Following is executed after the modal has been closed
+            SetTrackName();
         }
 
         private class InputWindow : EditorWindow
         {
+            public ParsedLogfile Logfile;
+            public EventTrack EventTrack;
+            
             private void CreateGUI()
             {
                 var contentTemplate = Resources.Load<VisualTreeAsset>(Constants.Logging.UserInterface.InputWindowEventTrack);
-                
                 var content = GUIUtility.Instantiate(contentTemplate, rootVisualElement);
                 content.style.flexGrow = 1;
+                
+                var btnCreate = content.Q<Button>("BTN_Create");
+                
+                var dropdown = content.Q<DropdownField>();
+                dropdown.choices = Logfile.EventIdentifiers.ToList();
+
+                dropdown.formatSelectedValueCallback = value =>
+                {
+                    EventTrack.EventName = value;
+
+                    var hasValue = !string.IsNullOrEmpty(value);
+                    btnCreate.SetEnabled(hasValue);
+                    
+                    return !hasValue ? "Select an event..." : value;
+                };
+
+                content.Q<Button>("BTN_Cancel").clickable = new Clickable(Close);
+                btnCreate.clickable = new Clickable(() =>
+                {
+                    EventTrack.WasCreated = true;
+                    Close();
+                });
             }
+        }
+
+        private void SetTrackName()
+        {
+            trackName = $"Event: {EventName}";
+        }
+        
+        protected override string ToJsonInternal()
+        {
+            return JsonUtility.ToJson(this);
+        }
+
+        // Called via reflection during track loading / LogfileViewerWindow creation
+        public static TimelineTrack FromJson(string json)
+        {
+            var track = JsonUtility.FromJson<EventTrack>(json);
+            track.SetTrackName();
+            
+            return track;
         }
     }
 }

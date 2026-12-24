@@ -11,7 +11,9 @@ internal static partial class SaveValues
     public static class Logging
     {
         private static CacheValue <bool> s_applyPSLogfileViewer = new() {defaultValue = true};
-        private static CacheValue <string> s_lastLogfileDirectory = new() {defaultValue = ""};
+        private static CacheValue <string> s_lastLogfileDirectory = new() {defaultValue = "", value = ""};
+        private static CacheValue <string> s_tracksConfig = new() {defaultValue = "", value = ""};
+        
         
         private static SettingsBase s_settings;
         
@@ -36,6 +38,12 @@ internal static partial class SaveValues
         {
             get => ValueProperty.Get("LastLogfileDirectory", ref s_lastLogfileDirectory, _Settings);
             set => ValueProperty.Set("LastLogfileDirectory", value, ref s_lastLogfileDirectory, _Settings);
+        }
+
+        public static string TracksConfig
+        {
+            get => ValueProperty.Get("TracksConfig", ref s_tracksConfig, _Settings);
+            set => ValueProperty.Set("TracksConfig", value, ref s_tracksConfig, _Settings);
         }
     }
 }

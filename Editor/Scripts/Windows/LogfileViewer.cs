@@ -3,6 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
 using MegaPint.Editor.Scripts.Internal;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -39,8 +42,7 @@ internal class LogfileViewer : EditorWindowBase
 
     private VisualElement _timelineRuler;
     private static ListView s_tracksList;
-
-
+    
     private static readonly List<TimelineTrack> s_tracks = new();
     
     #region Public Methods
@@ -127,13 +129,18 @@ internal class LogfileViewer : EditorWindowBase
         _contentScreen.style.display = DisplayStyle.None;
 
         _timelineRuler = _contentScreen.Q<VisualElement>("Timeline");
-        _timelineRuler.Q<Label>("Label").text = "Timeline";
         _timelineRuler.Q<Button>("BTN_Remove").style.display = DisplayStyle.None;
 
+        var label = _timelineRuler.Q<Label>("Label");
+        label.text = "Timeline";
+        label.style.fontSize = 12;
+        
         s_tracksList = _contentScreen.Q<ListView>("Tracks");
         s_tracksList.bindItem = BindTrack;
         s_tracksList.makeItem = MakeTrack;
 
+        LoadTracksConfig();
+        
         s_tracksList.itemsSource = s_tracks;
         s_tracksList.RefreshItems();
         
@@ -143,22 +150,28 @@ internal class LogfileViewer : EditorWindowBase
         });
 
         _addTrackMenu = _contentScreen.Q<ToolbarMenu>("AddTrack");
+        
+        // Track: Events (all)
         _addTrackMenu.menu.AppendAction(EventsTrack.MenuName, _ => { AddTrack(new EventsTrack()); },
             _ => s_tracks.Any(track => track is EventsTrack)
                 ? DropdownMenuAction.Status.Disabled
                 : DropdownMenuAction.Status.Normal);
         
-        _addTrackMenu.menu.AppendAction(EventTrack.MenuName, _ => { AddTrack(new EventTrack());});
+        // Track: Event (single)
+        _addTrackMenu.menu.AppendAction(
+            EventTrack.MenuName,
+            _ =>
+            {
+                var track = new EventTrack(_parsedLogfile);
+                
+                if (track.WasCreated)
+                    AddTrack(track);
+            });
+        
         _addTrackMenu.menu.AppendSeparator();
     }
 
     private ToolbarMenu _addTrackMenu;
-    
-    private void AddTrack(TimelineTrack newTrack)
-    {
-        s_tracks.Add(newTrack);
-        s_tracksList.RefreshItems();
-    }
 
     private VisualElement MakeTrack()
     {
@@ -271,9 +284,71 @@ internal class LogfileViewer : EditorWindowBase
         _viewport.FitAll();
     }
 
+    private void AddTrack(TimelineTrack newTrack)
+    {
+        s_tracks.Add(newTrack);
+        s_tracksList.RefreshItems();
+        
+        UpdateTracksConfig();
+    }
+    
     public static void RemoveTrack(TimelineTrack track)
     {
         s_tracks.Remove(track);
+        s_tracksList.RefreshItems();
+        
+        UpdateTracksConfig();
+    }
+
+    private static void UpdateTracksConfig()
+    {
+        var config = new StringBuilder();
+
+        for (var i = 0; i < s_tracks.Count; i++)
+        {
+            if (i > 0)
+                config.Append(";;");
+            
+            var track = s_tracks[i];
+            config.Append(track.ToJson());
+        }
+
+        SaveValues.Logging.TracksConfig = config.ToString();
+    }
+    
+    private void LoadTracksConfig()
+    {
+        s_tracks.Clear();
+
+        var config = SaveValues.Logging.TracksConfig;
+
+        if (string.IsNullOrEmpty(config))
+            return;
+
+        var tracks = config.Split(";;");
+
+        foreach (var trackString in tracks)
+        {
+            var args = trackString.Split("::", 2);
+            var type = typeof(TimelineTrack).Assembly.GetType(args[0]);
+
+            if (type == null || !typeof(TimelineTrack).IsAssignableFrom(type))
+                continue;
+            
+            var method = type.GetMethod("FromJson", BindingFlags.Public | BindingFlags.Static);
+
+            if (method == null)
+            {
+                Debug.LogWarning($"Missing FromJson method on {type.Name}");
+                continue;
+            }
+
+            var json = args.Length == 1 ? null : args[1];
+            
+            if (method.Invoke(null, new object[] { json }) is TimelineTrack track)
+                s_tracks.Add(track);
+        }
+        
         s_tracksList.RefreshItems();
     }
 }
