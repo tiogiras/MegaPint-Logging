@@ -280,7 +280,7 @@ namespace MegaPint.Editor.Scripts.Internal
 
         private static float PrepareLabel(Label label, double time, string format)
         {
-            label.text = $"{time.ToString(format)}s";
+            label.text = FormatTime(time, format);
             label.style.display = DisplayStyle.Flex;
 
             return label.MeasureTextSize(
@@ -340,5 +340,24 @@ namespace MegaPint.Editor.Scripts.Internal
         }
 
         #endregion
+        
+        private static string FormatTime(double time, string format)
+        {
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+
+            var decimals = format.Length - 2;
+            time = Math.Round(time, decimals);
+
+            if (time < 60)
+                return $"{time.ToString(format, culture)}s";
+
+            var minutes = (int)(time / 60);
+            var seconds = time % 60;
+
+            if (seconds == 0)
+                return $"{minutes}m";
+
+            return $"{minutes}m {seconds.ToString(format, culture)}s";
+        }
     }
 }
