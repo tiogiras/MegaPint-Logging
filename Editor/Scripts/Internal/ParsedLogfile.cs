@@ -20,6 +20,39 @@ namespace MegaPint.Editor.Scripts.Internal
         
         public string[] EventIdentifiers { get; private set; }
 
+        public int GetAmount() => Entries.Length;
+
+        public LogData[] GetEntries(DataType dataType)
+        {
+            var entries = new List<LogData>();
+            
+            foreach (var (_, value) in EntriesSorted[dataType])
+            {
+                foreach (var kvp in value)
+                {
+                    entries.AddRange(kvp.Value);
+                }
+            }
+
+            return entries.ToArray();
+        }
+
+        public LogData[] GetEntries(DataType dataType, string logIdentifier)
+        {
+            var entries = new List<LogData>();
+            
+            foreach (var (_, value) in EntriesSorted[dataType][logIdentifier])
+            {
+                entries.AddRange(value);
+            }
+
+            return entries.ToArray();
+        }
+        
+        public int GetAmount(DataType dataType) => GetEntries(dataType).Length;
+
+        public int GetAmount(DataType dataType, string logIdentifier) => GetEntries(dataType, logIdentifier).Length;
+        
         public ParsedLogfile(LogData[] entries)
         {
             Entries = entries;

@@ -130,6 +130,7 @@ internal class LogfileViewer : EditorWindowBase
 
         _timelineRuler = _contentScreen.Q<VisualElement>("Timeline");
         _timelineRuler.Q<Button>("BTN_Remove").style.display = DisplayStyle.None;
+        _timelineRuler.Q<VisualElement>("Content").style.display = DisplayStyle.None;
 
         var label = _timelineRuler.Q<Label>("Label");
         label.text = "Timeline";
@@ -138,8 +139,6 @@ internal class LogfileViewer : EditorWindowBase
         s_tracksList = _contentScreen.Q<ListView>("Tracks");
         s_tracksList.bindItem = BindTrack;
         s_tracksList.makeItem = MakeTrack;
-
-        LoadTracksConfig();
         
         s_tracksList.itemsSource = s_tracks;
         s_tracksList.RefreshItems();
@@ -152,7 +151,7 @@ internal class LogfileViewer : EditorWindowBase
         _addTrackMenu = _contentScreen.Q<ToolbarMenu>("AddTrack");
         
         // Track: Events (all)
-        _addTrackMenu.menu.AppendAction(EventsTrack.MenuName, _ => { AddTrack(new EventsTrack()); },
+        _addTrackMenu.menu.AppendAction(EventsTrack.MenuName, _ => { AddTrack(new EventsTrack(_parsedLogfile)); },
             _ => s_tracks.Any(track => track is EventsTrack)
                 ? DropdownMenuAction.Status.Disabled
                 : DropdownMenuAction.Status.Normal);
@@ -271,6 +270,8 @@ internal class LogfileViewer : EditorWindowBase
         _parsedLogfile = parsedLogfile;
         _viewport = new TimelineViewport(parsedLogfile);
         
+        LoadTracksConfig();
+        
         Debug.Log($"Total: {_viewport.TotalDuration}");
         Debug.Log($"Visible Start: {_viewport.VisibleStart}");
         Debug.Log($"Visible End: {_viewport.VisibleEnd}");
@@ -345,7 +346,7 @@ internal class LogfileViewer : EditorWindowBase
 
             var json = args.Length == 1 ? null : args[1];
             
-            if (method.Invoke(null, new object[] { json }) is TimelineTrack track)
+            if (method.Invoke(null, new object[] { _parsedLogfile, json }) is TimelineTrack track)
                 s_tracks.Add(track);
         }
         

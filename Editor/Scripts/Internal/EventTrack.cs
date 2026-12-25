@@ -15,8 +15,12 @@ namespace MegaPint.Editor.Scripts.Internal
         public string EventName;
         [NonSerialized] public bool WasCreated;
         
+        private ParsedLogfile _logfile;
+        
         public EventTrack(ParsedLogfile logfile)
         {
+            _logfile = logfile;
+            
             var inputWindow = ScriptableObject.CreateInstance<InputWindow>();
             inputWindow.titleContent = new GUIContent("Track Creation");
             inputWindow.maxSize = new Vector2(340, 140);
@@ -30,6 +34,15 @@ namespace MegaPint.Editor.Scripts.Internal
 
             // Following is executed after the modal has been closed
             SetTrackName();
+        }
+
+        public override void BindUI(VisualElement element)
+        {
+            base.BindUI(element);
+            
+            var content = element.Q<VisualElement>("Content");
+            var amountLabel = content.Q<Label>("Amount");
+            amountLabel.text = $"x{_logfile.GetAmount(DataType.Event, EventName):N0}";
         }
 
         private class InputWindow : EditorWindow
@@ -78,10 +91,11 @@ namespace MegaPint.Editor.Scripts.Internal
         }
 
         // Called via reflection during track loading / LogfileViewerWindow creation
-        public static TimelineTrack FromJson(string json)
+        public static TimelineTrack FromJson(ParsedLogfile logfile, string json)
         {
             var track = JsonUtility.FromJson<EventTrack>(json);
             track.SetTrackName();
+            track._logfile = logfile;
             
             return track;
         }

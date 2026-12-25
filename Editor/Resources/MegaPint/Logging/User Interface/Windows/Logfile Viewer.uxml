@@ -26,7 +26,7 @@
                     <uie:ToolbarButton text="Fit All"/>
                 </uie:Toolbar>
                 <ui:Instance template="Timeline Track" name="Timeline" style="flex-shrink: 0;"/>
-                <ui:ListView fixed-item-height="30" allow-add="false" allow-remove="false" show-bound-collection-size="false" name="Tracks" show-border="false" selection-type="None" reorderable="true"/>
+                <ui:ListView fixed-item-height="40" allow-add="false" allow-remove="false" show-bound-collection-size="false" name="Tracks" show-border="false" selection-type="None" reorderable="true"/>
             </ui:VisualElement>
         </MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundTertiary>
     </MegaPint.Editor.Scripts.GUI.Factories.RootElement>
