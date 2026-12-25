@@ -44,6 +44,8 @@ internal class LogfileViewer : EditorWindowBase
     private static ListView s_tracksList;
     
     private static readonly List<TimelineTrack> s_tracks = new();
+
+    private TimelineRuler _ruler;
     
     #region Public Methods
     
@@ -131,6 +133,9 @@ internal class LogfileViewer : EditorWindowBase
         _timelineRuler = _contentScreen.Q<VisualElement>("Timeline");
         _timelineRuler.Q<Button>("BTN_Remove").style.display = DisplayStyle.None;
         _timelineRuler.Q<VisualElement>("Content").style.display = DisplayStyle.None;
+
+        _ruler = new TimelineRuler();
+        _timelineRuler.Q<VisualElement>("DisplayArea").Add(_ruler);
 
         var label = _timelineRuler.Q<Label>("Label");
         label.text = "Timeline";
@@ -276,13 +281,9 @@ internal class LogfileViewer : EditorWindowBase
         Debug.Log($"Visible Start: {_viewport.VisibleStart}");
         Debug.Log($"Visible End: {_viewport.VisibleEnd}");
 
-        _viewport.Zoom(2, 0.5);
-
-        Debug.Log($"Zoom: {_viewport.ZoomFactor}");
-        Debug.Log($"Visible Start: {_viewport.VisibleStart}");
-        Debug.Log($"Visible End: {_viewport.VisibleEnd}");
-
         _viewport.FitAll();
+        
+        _ruler.SetViewport(_viewport);
     }
 
     private void AddTrack(TimelineTrack newTrack)

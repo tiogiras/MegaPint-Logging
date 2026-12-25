@@ -13,7 +13,7 @@
                 </ui:VisualElement>
                 <ui:Button name="BTN_Remove" class="mp_image-tint--secondary" style="width: 10px; height: 10px; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; background-image: resource(&quot;MegaPint/Images/Icons/Fail&quot;); background-color: rgba(89, 89, 89, 0);"/>
             </ui:VisualElement>
-            <MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundQuaternary name="RightPane" class="mp_border-color--tertiary" style="flex-grow: 1; border-bottom-width: 1px;"/>
+            <MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundQuaternary name="DisplayArea" class="mp_border-color--tertiary" style="flex-grow: 1; border-bottom-width: 1px;"/>
         </MegaPint.Editor.Scripts.GUI.Factories.Backgrounds.BackgroundTertiary>
     </MegaPint.Editor.Scripts.GUI.Factories.RootElement>
 </ui:UXML>
