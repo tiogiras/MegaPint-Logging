@@ -47,6 +47,9 @@ internal class LogfileViewer : EditorWindowBase
 
     private TimelineRuler _ruler;
     
+    private const float ZoomPerTick = 1.2f;
+    private const float PanPixelsPerTick = 60f;
+    
     #region Public Methods
     
     public override EditorWindowBase ShowWindow()
@@ -99,12 +102,16 @@ internal class LogfileViewer : EditorWindowBase
     {
         _btnSelectLogfile.clicked += OnBtnSelectLogfile;
         _btnRetryLoad.clicked += StartParsing;
+        
+        _ruler.RegisterCallback<WheelEvent>(OnTimelineWheel,TrickleDown.TrickleDown);
     }
 
     protected override void UnRegisterCallbacks()
     {
         _btnSelectLogfile.clicked -= OnBtnSelectLogfile;
         _btnRetryLoad.clicked -= StartParsing;
+        
+        _ruler.UnregisterCallback<WheelEvent>(OnTimelineWheel,TrickleDown.TrickleDown);
     }
 
     #endregion
@@ -173,13 +180,106 @@ internal class LogfileViewer : EditorWindowBase
             });
         
         _addTrackMenu.menu.AppendSeparator();
+
+        _contentScreen.Q<ToolbarButton>("FitAll").clickable = new Clickable(() =>
+        {
+            _viewport.FitAll();
+            RefreshTimeline();
+        });
     }
 
     private ToolbarMenu _addTrackMenu;
 
     private VisualElement MakeTrack()
     {
-        return _timelineTrackElement.Instantiate();
+        var element = _timelineTrackElement.Instantiate();
+        
+        var displayArea = element.Q<VisualElement>("DisplayArea");
+        displayArea.RegisterCallback<WheelEvent>(OnTimelineWheel,TrickleDown.TrickleDown);
+        
+        return element;
+    }
+
+    private void OnTimelineWheel(WheelEvent evt)
+    {
+        if (_viewport == null)
+            return;
+
+        if (evt.currentTarget is not VisualElement area)
+            return;
+
+        var rect = area.contentRect;
+
+        if (rect.width <= 0 || float.IsNaN(rect.width))
+            return;
+
+        // Zoom: Ctrl + Scroll
+        if (evt.ctrlKey || evt.actionKey)
+        {
+            if (Mathf.Approximately(evt.delta.y, 0f))
+                return;
+
+            var mousePosition = area.WorldToLocal(evt.mousePosition);
+
+            var anchor = Mathf.Clamp01(
+                (mousePosition.x - rect.xMin) / rect.width
+            );
+
+            var scrollTicks =
+                evt.delta.y / WheelEvent.scrollDeltaPerTick;
+
+            var factor = Mathf.Pow(
+                ZoomPerTick,
+                Mathf.Clamp(-scrollTicks, -8f, 8f)
+            );
+
+            _viewport.Zoom(factor, anchor);
+        }
+
+        // Pan: Shift + Scroll or horizontal touchpad scrolling
+        else
+        {
+            float delta;
+
+            if (evt.shiftKey)
+            {
+                delta = Mathf.Abs(evt.delta.x) > Mathf.Abs(evt.delta.y)
+                    ? evt.delta.x
+                    : evt.delta.y;
+            }
+            else if (Mathf.Abs(evt.delta.x) > Mathf.Abs(evt.delta.y))
+            {
+                delta = evt.delta.x;
+            }
+            else
+            {
+                // Allow normal vertical ListView scrolling
+                return;
+            }
+
+            if (Mathf.Approximately(delta, 0f))
+                return;
+
+            var scrollTicks =
+                delta / WheelEvent.scrollDeltaPerTick;
+
+            var deltaPixels = scrollTicks * PanPixelsPerTick;
+
+            var deltaTime =
+                deltaPixels / rect.width * _viewport.VisibleDuration;
+
+            _viewport.Pan(deltaTime);
+        }
+
+        RefreshTimeline();
+
+        evt.StopImmediatePropagation();
+    }
+    
+    private void RefreshTimeline()
+    {
+        _ruler.Refresh();
+        s_tracksList.RefreshItems();
     }
 
     private void BindTrack(VisualElement element, int index)

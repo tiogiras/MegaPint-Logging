@@ -23,7 +23,7 @@
                 <uie:Toolbar style="height: 30px;">
                     <uie:ToolbarMenu text="Add Track" name="AddTrack"/>
                     <uie:ToolbarSpacer style="flex-grow: 1;"/>
-                    <uie:ToolbarButton text="Fit All"/>
+                    <uie:ToolbarButton text="Fit All" name="FitAll"/>
                 </uie:Toolbar>
                 <ui:Instance template="Timeline Track" name="Timeline" style="flex-shrink: 0;"/>
                 <ui:ListView fixed-item-height="40" allow-add="false" allow-remove="false" show-bound-collection-size="false" name="Tracks" show-border="false" selection-type="None" reorderable="true"/>
