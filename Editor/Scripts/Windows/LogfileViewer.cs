@@ -295,8 +295,7 @@ internal class LogfileViewer : EditorWindowBase
 
         track.BindUI(element);
 
-        var displayArea =
-            element.Q<VisualElement>("DisplayArea");
+        var displayArea = element.Q<VisualElement>("DisplayArea");
 
         track.BindTimeline(displayArea, _viewport);
     }

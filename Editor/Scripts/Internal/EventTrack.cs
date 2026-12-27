@@ -44,6 +44,21 @@ namespace MegaPint.Editor.Scripts.Internal
             var amountLabel = content.Q<Label>("Amount");
             amountLabel.text = $"x{_logfile.GetAmount(DataType.Event, EventName):N0}";
         }
+        
+        public override void BindTimeline(VisualElement displayArea, TimelineViewport viewport)
+        {
+            var display = displayArea.Q<EventTimelineDisplay>();
+
+            if (display == null)
+            {
+                displayArea.Clear();
+
+                display = new EventTimelineDisplay();
+                displayArea.Add(display);
+            }
+
+            display.SetData(_logfile, viewport, EventName, null);
+        }
 
         private class InputWindow : EditorWindow
         {

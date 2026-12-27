@@ -16,14 +16,10 @@ namespace MegaPint.Editor.Scripts.Internal
             label.text = trackName ?? "Unknown Track";
             label.tooltip = trackName ?? "Unknown Track";
 
-            element.Q<Button>("BTN_Remove").clickable =
-                new Clickable(() =>
-                    LogfileViewer.RemoveTrack(this));
+            element.Q<Button>("BTN_Remove").clickable = new Clickable(() => LogfileViewer.RemoveTrack(this));
         }
 
-        public virtual void BindTimeline(
-            VisualElement displayArea,
-            TimelineViewport viewport)
+        public virtual void BindTimeline(VisualElement displayArea, TimelineViewport viewport)
         {
             displayArea.Clear();
         }

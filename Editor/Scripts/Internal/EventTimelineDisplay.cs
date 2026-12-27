@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -68,12 +69,20 @@ namespace MegaPint.Editor.Scripts.Internal
 
         #endregion
 
+        [CanBeNull] private string _logIdentifier;
+        [CanBeNull] private string _objectIdentifier;
+        
         #region Public Methods
 
         public void SetData(
             ParsedLogfile logfile,
-            TimelineViewport viewport)
+            TimelineViewport viewport,
+            [CanBeNull] string logIdentifier,
+            [CanBeNull] string objectIdentifier)
         {
+            _logIdentifier = logIdentifier;
+            _objectIdentifier = objectIdentifier;
+            
             // Release old bin allocations when loading
             // a different logfile.
             if (_logfile != logfile)
@@ -146,43 +155,49 @@ namespace MegaPint.Editor.Scripts.Internal
 
         private void GenerateBins(float width)
         {
-            if (!_logfile.EntriesSorted.TryGetValue(
-                    DataType.Event, out var events))
+            LogData[] events;
+
+            if (_logIdentifier != null)
+            {
+                events = _objectIdentifier != null 
+                    ? _logfile.GetEntries(DataType.Event, _logIdentifier, _objectIdentifier)
+                    : _logfile.GetEntries(DataType.Event, _logIdentifier);
+            }
+            else
+            {
+                events = _logfile.GetEntries(DataType.Event);
+            }
+            
+            if (events == null || events.Length == 0)
                 return;
 
             var visibleStart = _viewport.VisibleStart;
             var visibleEnd = _viewport.VisibleEnd;
 
-            foreach (var objects in events.Values)
+            foreach (var entry in events)
             {
-                foreach (var entries in objects.Values)
-                {
-                    foreach (var entry in entries)
-                    {
-                        var time = (
-                            entry.Timestamp -
-                            _logfile.StartTime
-                        ).TotalSeconds;
+                var time = (
+                    entry.Timestamp -
+                    _logfile.StartTime
+                ).TotalSeconds;
 
-                        if (time < visibleStart ||
-                            time > visibleEnd)
-                            continue;
+                if (time < visibleStart ||
+                    time > visibleEnd)
+                    continue;
 
-                        var pixel = _viewport.VisibleDuration > 0
-                            ? (float)_viewport.TimeToPixel(
-                                time, width)
-                            : 0f;
+                var pixel = _viewport.VisibleDuration > 0
+                    ? (float)_viewport.TimeToPixel(
+                        time, width)
+                    : 0f;
 
-                        var index = Mathf.Clamp(
-                            Mathf.FloorToInt(pixel / BinWidth),
-                            0,
-                            _binCount - 1);
+                var index = Mathf.Clamp(
+                    Mathf.FloorToInt(pixel / BinWidth),
+                    0,
+                    _binCount - 1);
 
-                        _bins[index] ??= new List<LogData>();
+                _bins[index] ??= new List<LogData>();
 
-                        _bins[index].Add(entry);
-                    }
-                }
+                _bins[index].Add(entry);
             }
         }
 

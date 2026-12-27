@@ -25,8 +25,11 @@ namespace MegaPint.Editor.Scripts.Internal
         public LogData[] GetEntries(DataType dataType)
         {
             var entries = new List<LogData>();
+
+            if (!EntriesSorted.TryGetValue(dataType, out var sortedEntries))
+                return entries.ToArray();
             
-            foreach (var (_, value) in EntriesSorted[dataType])
+            foreach (var (_, value) in sortedEntries)
             {
                 foreach (var kvp in value)
                 {
@@ -41,12 +44,33 @@ namespace MegaPint.Editor.Scripts.Internal
         {
             var entries = new List<LogData>();
             
-            foreach (var (_, value) in EntriesSorted[dataType][logIdentifier])
+            if (!EntriesSorted.TryGetValue(dataType, out var topLevel))
+                return entries.ToArray();
+            
+            if (!topLevel.TryGetValue(logIdentifier, out var sortedEntries))
+                return entries.ToArray();
+            
+            foreach (var (_, value) in sortedEntries)
             {
                 entries.AddRange(value);
             }
 
             return entries.ToArray();
+        }
+        
+        public LogData[] GetEntries(DataType dataType, string logIdentifier, string objectIdentifier)
+        {
+            var entries = new List<LogData>();
+            
+            if (!EntriesSorted.TryGetValue(dataType, out var topLevel))
+                return entries.ToArray();
+            
+            if (!topLevel.TryGetValue(logIdentifier, out var sortedEntries))
+                return entries.ToArray();
+
+            sortedEntries.TryGetValue(objectIdentifier, out entries);
+
+            return entries?.ToArray();
         }
         
         public int GetAmount(DataType dataType) => GetEntries(dataType).Length;
