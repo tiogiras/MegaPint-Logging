@@ -278,14 +278,27 @@ internal class LogfileViewer : EditorWindowBase
     
     private void RefreshTimeline()
     {
-        _ruler.Refresh();
-        s_tracksList.RefreshItems();
+        _ruler?.Refresh();
+
+        if (s_tracksList == null)
+            return;
+
+        s_tracksList.Query<TimelineDisplay>()
+            .ForEach(display => display.Refresh());
     }
 
     private void BindTrack(VisualElement element, int index)
     {
-        var track = s_tracksList.itemsSource[index] as TimelineTrack;
-        track?.BindUI(element);
+        if (s_tracksList.itemsSource[index]
+            is not TimelineTrack track)
+            return;
+
+        track.BindUI(element);
+
+        var displayArea =
+            element.Q<VisualElement>("DisplayArea");
+
+        track.BindTimeline(displayArea, _viewport);
     }
 
     private void UpdateLogfilePathVisuals()
